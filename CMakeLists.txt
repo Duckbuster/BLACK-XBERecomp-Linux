@@ -44,6 +44,8 @@ if(WIN32)
 else()
     list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "/src/audio/xaudio2\\.cpp$")
     list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "/src/d3d/d3d12\\.cpp$")
+    # the Windows GDI compiler window; on Linux the SDK's app/game_code.cpp provides the same flow
+    list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "/src/app/game_code\\.cpp$")
 endif()
 
 # gyro aiming reads the controllers through SDL

@@ -11,6 +11,9 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#else
+#include <SDL3/SDL.h>
+#include <cstring>
 #endif
 
 #include <toml++/toml.hpp>
@@ -155,8 +158,9 @@ void Rumble(int port, uint16_t& left, uint16_t& right) {
     right = uint16_t(std::min(right * percent / 100, 0xFFFFu));
 }
 
-// the Windows display language when the game has it, else English
+// the system display language when the game has it, else English
 std::string SystemLanguage() {
+#ifdef _WIN32
     switch (PRIMARYLANGID(GetUserDefaultUILanguage())) {
         case LANG_FRENCH: return "fra";
         case LANG_GERMAN: return "deu";
@@ -164,6 +168,20 @@ std::string SystemLanguage() {
         case LANG_SPANISH: return "esp";
         default: return "int";
     }
+#else
+    // SDL's preferred locale, e.g. "fr-FR" from the desktop environment
+    int count = 0;
+    if (SDL_Locale** locs = SDL_GetPreferredLocales(&count)) {
+        if (count > 0) {
+            const char* lang = locs[0]->language;
+            if (!std::strcmp(lang, "fr")) return "fra";
+            if (!std::strcmp(lang, "de")) return "deu";
+            if (!std::strcmp(lang, "it")) return "ita";
+            if (!std::strcmp(lang, "es")) return "esp";
+        }
+    }
+    return "int";
+#endif
 }
 
 float ReadFloat(const toml::table& t, const char* key, float fallback) {
