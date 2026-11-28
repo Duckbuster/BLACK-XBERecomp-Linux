@@ -12,7 +12,9 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
+#define VK_NO_PROTOTYPES  // volk (pulled in by imgui_impl_vulkan) provides the vk* pointers
 #include <vulkan/vulkan.h>
+#include <volk.h>
 #include <shaderc/shaderc.hpp>
 
 #include <imgui.h>
@@ -575,7 +577,8 @@ public:
     void Clear(const State& s, uint32_t count, const uint8_t* rects, uint32_t flags, uint32_t color, float z,
                uint32_t stencil) override;
     void Draw(const State& s, uint32_t prim, uint32_t start, uint32_t count, const uint8_t* indices) override;
-    void Copy(const Surface& src, const Surface& dst, uint32_t count, uint32_t src_rects, uint32_t dst_points) override;
+    void Copy(const Surface& src, const Surface& dst, uint32_t count, uint32_t src_rects, uint32_t dst_points,
+              float src_kx, float src_ky) override;
     void Present(const Surface& front) override;
     void Sync(uint32_t data, uint32_t size) override;
     void SyncLate(uint32_t data) override;
@@ -790,13 +793,17 @@ void VulkanBackend::Transition(VkCommandBuffer cmd, VkImage img, VkImageLayout o
 // ------------------------------------------------------------------------------------------------
 
 float VulkanBackend::DesiredScale() const {
-    float base = app::RenderScale(guest_h_);
+    float base = app::RenderScale(guest_w_, guest_h_);
     uint32_t msaa = game::Opt().msaa;
     float aa_mul = (msaa >= 8) ? 2.0f : (msaa >= 4 ? 1.5f : (msaa >= 2 ? 1.25f : 1.0f));
     return std::clamp(base * aa_mul, 0.1f, 8.0f);
 }
 
 bool VulkanBackend::Init(uint32_t width, uint32_t height) {
+    if (volkInitialize() != VK_SUCCESS) {
+        LOGE("vulkan: volkInitialize failed");
+        return false;
+    }
     guest_w_ = width;
     guest_h_ = height;
     scale_ = DesiredScale();
@@ -885,6 +892,9 @@ bool VulkanBackend::CreateInstance() {
         LOGE("vulkan: vkCreateInstance failed");
         return false;
     }
+    // volk 1.4.x: entry points beyond the NULL-instance subset are only resolved
+    // against a live instance (mesa loader quirk), so reload the tables now.
+    volkLoadInstance(instance_);
 
     if (!SDL_Vulkan_CreateSurface(window_, instance_, nullptr, &surface_)) {
         LOGE("vulkan: SDL_Vulkan_CreateSurface failed: %s", SDL_GetError());
@@ -963,6 +973,7 @@ bool VulkanBackend::CreateDeviceAndQueue() {
         LOGE("vulkan: vkCreateDevice failed");
         return false;
     }
+    volkLoadDevice(device_);
 
     vkGetDeviceQueue(device_, queue_family_, 0, &graphics_queue_);
 
@@ -2947,7 +2958,7 @@ void VulkanBackend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t
 }
 
 void VulkanBackend::Copy(const Surface& src, const Surface& dst, uint32_t count, uint32_t src_rects,
-                         uint32_t dst_points) {
+                         uint32_t dst_points, float src_kx, float src_ky) {
     TargetVk* src_t = FindTarget(src, false);
     if (!src_t || !src_t->drawn) {
         if (!CopySurfaceMemory(src, dst, count, src_rects, dst_points)) {
@@ -2977,7 +2988,9 @@ void VulkanBackend::Copy(const Surface& src, const Surface& dst, uint32_t count,
 
     bool listed = count && src_rects;
     uint32_t n = listed ? count : 1;
-    float ss = float(src_t->w) / float(std::max(1u, src_t->gw));
+    // the source's guest pixels per pixel of its image (multisampled or scaled-down frame buffers); kx and ky match
+    // on the console
+    float ss = float(src_t->w) / (float(std::max(1u, src_t->gw)) * std::max(1e-3f, src_kx));
     float ds = float(dst_t->w) / float(std::max(1u, dst_t->gw));
 
     std::vector<VkImageCopy> copies;

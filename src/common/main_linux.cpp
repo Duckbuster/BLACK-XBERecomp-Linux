@@ -67,26 +67,15 @@ void ApplyNow() {
     }
 }
 
-std::filesystem::path ExeDir() {
-    char p[PATH_MAX] = {};
-    ssize_t len = readlink("/proc/self/exe", p, sizeof(p) - 1);
-    if (len > 0) {
-        p[len] = '\0';
-        return std::filesystem::path(p).parent_path();
-    }
-    return std::filesystem::current_path();
-}
-
-int Instance() {
-    // Check command line arguments for --instance
-    return 0;
-}
+// ExeDir, Instance and UiLock come from the SDK's host.cpp now
 
 void* Window() { return g_window; }
 
-std::recursive_mutex& UiLock() {
-    static std::recursive_mutex m;
-    return m;
+// the game window's monitor's refresh rate, read live; 0 when unreadable
+uint32_t RefreshRate() {
+    SDL_DisplayID d = g_window ? SDL_GetDisplayForWindow(g_window) : SDL_GetPrimaryDisplay();
+    const SDL_DisplayMode* m = SDL_GetCurrentDisplayMode(d ? d : SDL_GetPrimaryDisplay());
+    return m && m->refresh_rate > 1 ? uint32_t(m->refresh_rate + 0.5f) : 0;
 }
 
 void ApplyDisplay() { ApplyNow(); }
@@ -95,21 +84,7 @@ void OpenGameWindow(bool apply) {
     if (g_window) SDL_ShowWindow(g_window);
 }
 
-void Pace() {
-    using clock = std::chrono::steady_clock;
-    static clock::time_point next = clock::now();
-    uint32_t cap = Get().fps_cap;
-    auto now = clock::now();
-    if (!cap) {
-        next = now;
-        return;
-    }
-    auto period = std::chrono::nanoseconds(1000000000ull / cap);
-    next += period;
-    if (next < now - period) next = now;
-    while (clock::now() + std::chrono::milliseconds(2) < next) SDL_Delay(1);
-    while (clock::now() < next) std::this_thread::yield();
-}
+// Pace comes from the SDK's host.cpp now (it also knows kFpsCapRefresh)
 
 }  // namespace app
 
@@ -145,6 +120,9 @@ int main(int argc, char** argv) {
         LOGE("Game files not found");
         return 1;
     }
+    // builds the game code on first start (progress window), then loads it: dispatch::Load is what binds
+    // the recompiled bodies and reads X86EntryPoint for kernel::Boot's check
+    if (!app::PrepareGameCode(game)) return app::GameCodeError();
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD)) {
         LOGE("SDL_Init failed: %s", SDL_GetError());

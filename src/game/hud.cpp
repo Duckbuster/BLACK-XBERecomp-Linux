@@ -195,7 +195,7 @@ X86_FUNC(sub_000D99A0) {
     g_anchor = screen && game::Wide() ? kCentre : kOff;
     g_width = float(width);
     bool native = from != kFromFlash && from != kFromHost;
-    g_inset = native ? std::max(0.0f, 0.5f - 0.5f / app::RenderScale(480)) : 0;
+    g_inset = native ? std::max(0.0f, 0.5f - 0.5f / app::RenderScale(640, 480)) : 0;
 }
 
 // End

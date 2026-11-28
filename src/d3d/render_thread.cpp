@@ -55,6 +55,9 @@ struct Cmd {
     uint32_t c = 0;
     uint32_t d = 0;
     float f = 0;
+    // Copy's source guest pixels per image pixel (multisampled or scaled-down frame buffers)
+    float kx = 1;
+    float ky = 1;
     // data and size: bytes in Batch::bytes
     uint32_t data = 0;
     uint32_t size = 0;
@@ -196,10 +199,12 @@ public:
 
     // rects and points are taken now; the copy itself, CPU or GPU, runs in order like the console's
     void Copy(const Surface& src, const Surface& dst, uint32_t count, uint32_t src_rects,
-              uint32_t dst_points) override {
+              uint32_t dst_points, float src_kx, float src_ky) override {
         auto t = Clock::now();
         Cmd c{Op::Copy};
         c.a = count;
+        c.kx = src_kx;
+        c.ky = src_ky;
         c.b = count && src_rects ? Scratch(kernel::HostPtr(src_rects), count * 16) : 0;
         c.c = count && dst_points ? Scratch(kernel::HostPtr(dst_points), count * 8) : 0;
         c.s1 = src;
@@ -489,7 +494,7 @@ private:
             }
             case Op::Draw: inner_->Draw(state_, c.a, c.b, c.c, c.d ? data : nullptr); break;
             case Op::Clear: inner_->Clear(state_, c.a, c.size ? data : nullptr, c.b, c.c, c.f, c.d); break;
-            case Op::Copy: inner_->Copy(c.s1, c.s2, c.a, c.b, c.c); break;
+            case Op::Copy: inner_->Copy(c.s1, c.s2, c.a, c.b, c.c, c.kx, c.ky); break;
             case Op::Present: inner_->Present(c.s1); break;
             case Op::Sync: inner_->Sync(c.a, 0); break;
             case Op::RecordLate: inner_->RecordLate(c.a); break;

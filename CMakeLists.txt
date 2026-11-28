@@ -22,11 +22,17 @@ else()
     set(SDK ${xbe_sdk_SOURCE_DIR})
 endif()
 include(${SDK}/cmake/XbeRecomp.cmake)
-# src/sound, src/d3d, src/audio and src/common/game_files.cpp replace the SDK ones
-list(FILTER XBE_RUNTIME_SOURCES EXCLUDE REGEX "/(xdk/dsound|xdk/d3d8|gpu/d3d12|gpu/render_thread|audio/xaudio2|app/game_files)\\.cpp$")
+# src/sound, src/d3d, src/audio and src/common/game_files.cpp replace the SDK ones; on Linux the SDK's own
+# vulkan renderer (gpu/vulkan, gpu/spirv) is replaced by src/d3d/vulkan.cpp as well
+# the fork's own app layer (src/common/main_linux.cpp), audio backends (src/audio/*) and renderers
+# (src/d3d/vulkan.cpp, src/d3d/d3d12.cpp) replace the SDK's SDL window, SDL audio and backend factory
+list(FILTER XBE_RUNTIME_SOURCES EXCLUDE REGEX "/(xdk/dsound|xdk/d3d8|gpu/d3d12|gpu/render_thread|audio/xaudio2|app/game_files|gpu/vulkan|gpu/spirv|audio/sdl_audio|gpu/backend_select)\\.cpp$")
 if(NOT WIN32)
-    list(FILTER XBE_RUNTIME_SOURCES EXCLUDE REGEX "/app/main\\.cpp$")
+    list(FILTER XBE_RUNTIME_SOURCES EXCLUDE REGEX "/(app/main|app/window_sdl)\\.cpp$")
 endif()
+
+# the fork's renderer compiles its shaders through shaderc (the SDK links glslang for its own)
+list(APPEND XBE_RENDERER_LIBS shaderc_shared)
 
 file(GLOB XBE_HOST_SOURCES CONFIGURE_DEPENDS src/*/*.cpp)
 list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "/src/game/")

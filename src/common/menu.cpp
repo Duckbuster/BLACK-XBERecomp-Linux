@@ -789,29 +789,7 @@ void DrawPanel() {
     ImGui::PopStyleColor(int(std::size(kPanelColors)));
 }
 
-// the game window's monitor's refresh rate, read again each second (a mode change, a move to another monitor); 0
-// when unreadable
-uint32_t RefreshRate() {
-    static uint32_t rate = 0;
-#ifdef _WIN32
-    static ULONGLONG next = 0;
-    ULONGLONG now = GetTickCount64();
-    if (now < next) return rate;
-    next = now + 1000;
-    MONITORINFOEXW mi{};
-    mi.cbSize = sizeof(mi);
-    DEVMODEW mode{};
-    mode.dmSize = sizeof(mode);
-    HMONITOR monitor = MonitorFromWindow(static_cast<HWND>(Window()), MONITOR_DEFAULTTOPRIMARY);
-    bool read = GetMonitorInfoW(monitor, &mi) && EnumDisplaySettingsW(mi.szDevice, ENUM_CURRENT_SETTINGS, &mode);
-    rate = read && mode.dmDisplayFrequency > 1 ? mode.dmDisplayFrequency : 0;
-#else
-    const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
-    if (mode && mode->refresh_rate > 1.0f) rate = uint32_t(mode->refresh_rate);
-    else rate = 60;
-#endif
-    return rate;
-}
+// RefreshRate comes from the SDK's app::RefreshRate now
 
 // as app::Pace, at this cap
 void PaceAt(uint32_t cap) {

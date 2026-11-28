@@ -118,7 +118,7 @@ else
     fi
     SDK="$(head -n 1 "$OUT/sdk_dir.txt" | tr -d '\r\n')"
     mkdir -p config
-    "$OUT/xbe_symbols" "assets/$GAME_XBE" "$SDK/xdk" --out config/game.toml || fail
+    "$OUT/xbe_symbols" "assets/$GAME_XBE" "$SDK/xdk" --library Black.dll --out config/game.toml || fail
 fi
 
 # ---------------------------------------------------------------- game

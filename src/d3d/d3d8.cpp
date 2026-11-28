@@ -20,6 +20,10 @@
 #include "xdk/hle.h"
 #include "xdk/layout.h"
 
+namespace dispatch {
+bool InCode(uint32_t va);  // cpu/dispatch.cpp
+}
+
 using namespace kernel;
 
 // configs written before the SDK knew the name
@@ -421,7 +425,7 @@ void LogBlockOnce(X86Context& ctx, uint32_t data) {
     uint32_t n = 0;
     for (uint32_t i = 0; i < 32 && n < 4; i++) {
         uint32_t v = R32(ctx.esp + i * 4);
-        if (v >= X86CodeBase && v < X86CodeEnd) code[n++] = v;
+        if (dispatch::InCode(v)) code[n++] = v;
     }
     LOGI("d3d: BlockOnResource on surface %08X, stack %08X %08X %08X %08X", data, code[0], code[1], code[2], code[3]);
 }
@@ -660,7 +664,8 @@ HLE_STDCALL(D3DDevice_CopyRects, 5) {
         LOGI("d3d8: CopyRects #%u src=%08X dst=%08X count=%u src_rects=%08X dst_points=%08X",
              s_cr_count, a[0], a[3], a[2], a[1], a[4]);
     }
-    if (g_backend) g_backend->Copy(SurfaceOf(a[0]), SurfaceOf(a[3]), a[2], a[1], a[4]);
+    // a D3D8 CopyRects source is a 1:1 guest surface, so no multisample scaling
+    if (g_backend) g_backend->Copy(SurfaceOf(a[0]), SurfaceOf(a[3]), a[2], a[1], a[4], 1.0f, 1.0f);
     return 0;
 }
 
