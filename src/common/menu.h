@@ -11,8 +11,9 @@ namespace app {
 bool MenuOpen();
 bool Capturing();  // a key binding waits for a key
 void ToggleMenu();
+void ToggleTextureReplacement();  // the bind's: flips and saves the setting
 void DrawUi(double fps);
-void PaceFrame();  // app::Pace, with kFpsCapRefresh; game thread, after the present
+
 // the game menus' cursor (HCURSOR): cursor.png beside the exe sized to the frame, else the system arrow
 void* CursorImage();
 
@@ -25,7 +26,7 @@ struct Row {
     int id;  // a bind row's input action
     const char* label;
 };
-const Row* Page(int page, size_t* count);         // 0 the settings, 1 mouse and keyboard
+const Row* Page(int page, size_t* count);         // 0 the settings, 1 mouse and keyboard, 2 controller
 std::string Value(const Row& row, int step = 0);  // what the row shows, stepped first when step is not zero
 void Defaults(int page);
 // false for a row shown greyed that takes no change: HDR output without an HDR display

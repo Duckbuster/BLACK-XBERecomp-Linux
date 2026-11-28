@@ -8,7 +8,7 @@ This port is based on [BLACK-XBERecomp](https://github.com/TGP482/BLACK-XBERecom
 
 ## Installation
 - Put your game files in the `assets` folder. This can be an ISO, or the extracted data files, of the USA or Europe release.
-- Run `./BLACK`.
+- Run `./BLACK`. The first start compiles the game's code for your PC, this only happens once.
 - Recomp settings can be adjusted in the in-game options menu while the game is running, or through the Settings overlay, which is opened with F10 by default.
 <img width="1920" height="1080" alt="{5852D359-24A0-48C8-9319-07C3A619E355}" src="https://github.com/user-attachments/assets/e0156eb8-c1b5-49d9-ab93-3abb46bf5f47" />
 
@@ -25,18 +25,25 @@ This port is based on [BLACK-XBERecomp](https://github.com/TGP482/BLACK-XBERecom
 - **V-Sync** - Reduces screen tearing.
 - **FPS Counter** - Displays the frame rate on screen.
 - **FMV Scale** - Choose between Fill, which zooms the 4:3 FMVs to fill widescreen displays, and 4:3, which keeps them at their original aspect ratio.
+- **Colour Blind Mode** - Adjusts the colours for Protanopia, Deuteranopia or Tritanopia.
 
 ### Graphics
 - **Multisample Antialiasing (MSAA)** - Enables 2x, 4x or 8x MSAA to smooth jagged edges while preserving a sharp image.
 - **Subpixel Morphological Antialiasing (SMAA)** - Enables SMAA to smooth jagged edges across the whole frame with a softer image. SMAA also smooths alpha-tested edges such as fences and foliage, and can be combined with MSAA.
 - **Anisotropic Filtering** - Forces the selected anisotropic filtering level on all textures.
-- **Draw Distance** - Increases the level of detail and draw distances past the game's values: 2x, 4x or 8x.
+- **Draw Distance** - Increases the level of detail and draw distances past the game's values: 2x, 4x, 8x, 12x or 16x.
 - **Ambient Occlusion** - Adds screen space ambient occlusion, creating soft contact shadows where surfaces meet. Choose between SSAO and GTAO.
 - **Reload Blur** - Toggles the blur effect while reloading.
 
+### Textures
+- **Texture Replacement** - Replaces the game's textures with the `.dds` or `.png` images in the `textures\replacement` folder beside the exe.
+- **Texture Dumping** - Saves every texture the game uses into the `textures\dumps` folder beside the exe.
+- **Dump Format** - Choose between PNG or DDS, which keeps the original compression and mipmaps.
+
 ### Input
-- **Mouse and Keyboard** - Full keyboard and mouse support with relative mouse mode, adjustable sensitivity, inverted look and rebindable controls.
-- **Controller** - Controller with SDL3 support.
+- **Mouse and Keyboard** - Full keyboard and mouse support with relative mouse mode, adjustable horizontal and vertical sensitivity, inverted look and rebindable controls.
+- **Controller** - Controller with SDL3 support and additional features.
+- **Gyro Aiming** - Adds gyro aiming for controllers with motion sensors, such as the DualSense, DualShock 4 and Switch Pro Controller, with adjustable sensitivity. Works together with the right stick.
 
 ### General
 - **Skip Intro** - Skips the intro logos.
@@ -59,7 +66,7 @@ This port is based on [BLACK-XBERecomp](https://github.com/TGP482/BLACK-XBERecom
 - **Memory**
   - 4 GB
 - **Storage**
-  - 2 GB for the game files and saves
+  - 3 GB for the game files, the compiled game code and saves
 
 ## Building
 ### 1. Clone the Repository

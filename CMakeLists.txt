@@ -46,6 +46,9 @@ else()
     list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "/src/d3d/d3d12\\.cpp$")
 endif()
 
+# gyro aiming reads the controllers through SDL
+set_source_files_properties(src/common/gyro.cpp PROPERTIES INCLUDE_DIRECTORIES "${sdl3_SOURCE_DIR}/include")
+
 # partitions as config/game.toml sets them
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS config/game.toml)
 if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/config/game.toml)

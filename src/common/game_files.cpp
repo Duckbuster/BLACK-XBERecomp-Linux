@@ -28,21 +28,6 @@ extern const char kImageSha1[];  // the xbe recompiled into this executable, wri
 
 namespace app {
 
-// the SDK's copy lives in its game_files.cpp, which this one replaces
-std::string Sha1(const std::vector<uint8_t>& data) {
-    alignas(8) uint8_t ctx[128];
-    uint8_t digest[20];
-    crypto::ShaInit(ctx);
-    crypto::ShaUpdate(ctx, data.data(), data.size());
-    crypto::ShaFinal(ctx, digest);
-    std::string hex;
-    for (uint8_t b : digest) {
-        hex += "0123456789abcdef"[b >> 4];
-        hex += "0123456789abcdef"[b & 15];
-    }
-    return hex;
-}
-
 namespace {
 
 namespace fs = std::filesystem;
@@ -59,7 +44,23 @@ fs::path FindAssets() {
     return {};
 }
 
-// Sha1 comes from the SDK's app::Sha1 now (same lowercase-hex contract)
+}  // namespace
+
+std::string Sha1(const std::vector<uint8_t>& data) {
+    alignas(8) uint8_t ctx[128];
+    uint8_t digest[20];
+    crypto::ShaInit(ctx);
+    crypto::ShaUpdate(ctx, data.data(), data.size());
+    crypto::ShaFinal(ctx, digest);
+    std::string hex;
+    for (uint8_t b : digest) {
+        hex += "0123456789abcdef"[b >> 4];
+        hex += "0123456789abcdef"[b & 15];
+    }
+    return hex;
+}
+
+namespace {
 
 bool ReadHostFile(const fs::path& path, std::vector<uint8_t>& out) {
     std::ifstream f(path, std::ios::binary);
